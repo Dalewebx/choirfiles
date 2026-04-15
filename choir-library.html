@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCCWD Song Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0c0a;
+      --surface: #1a1510;
+      --card: #201a14;
+      --border: #2e2519;
+      --gold: #c9a84c;
+      --gold-light: #e0c27a;
+      --cream: #f5edd8;
+      --muted: #8a7a62;
+      --tag-bg: #2a2016;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 52px 20px 60px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 620px;
+      width: 100%;
+    }
+
+    .cross {
+      font-size: 17px;
+      color: var(--gold);
+      letter-spacing: 8px;
+      display: block;
+      margin-bottom: 20px;
+      opacity: 0.55;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(30px, 8vw, 52px);
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.1;
+      animation: fadeDown 0.6s 0.08s ease both;
+    }
+
+    h1 em { font-style: italic; color: var(--gold-light); }
+
+    .subtitle {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      animation: fadeDown 0.6s 0.16s ease both;
+    }
+
+    .divider {
+      margin: 26px auto;
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      animation: fadeIn 0.8s 0.25s ease both;
+    }
+
+    /* ── SEARCH FORM (native HTML — no JS, no popup) ── */
+    .search-area {
+      width: 100%;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .search-row {
+      display: flex;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-row:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(201,168,76,0.07);
+    }
+
+    .search-icon-wrap {
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 18px;
+      color: var(--muted);
+      font-size: 19px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .search-row input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 17px 0;
+      font-size: 15.5px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--cream);
+      min-width: 0;
+    }
+
+    .search-row input[type="text"]::placeholder { color: var(--muted); }
+
+    .search-row button[type="submit"] {
+      background: var(--gold);
+      border: none;
+      color: #0f0c0a;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 26px;
+      cursor: pointer;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+
+    .search-row button[type="submit"]:hover { background: var(--gold-light); }
+    .search-row button[type="submit"]:active { opacity: 0.85; }
+
+    .hint {
+      margin-top: 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .hint kbd {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-family: monospace;
+      color: var(--gold);
+    }
+
+    /* ── CATEGORIES ── */
+    .categories {
+      margin-top: 38px;
+      width: 100%;
+      animation: fadeUp 0.6s 0.42s ease both;
+    }
+
+    .cat-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+    }
+
+    /* Plain <a> links — no JS, no popup */
+    .pill {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+
+    .pill:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0f0c0a;
+      font-weight: 500;
+    }
+
+    /* Hidden extra pills */
+    .pill.extra { display: none; }
+    .pill.extra.visible { display: inline-block; }
+
+    .see-more-btn {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--gold);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+
+    .see-more-btn:hover {
+      border-color: var(--gold);
+      background: var(--tag-bg);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 52px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      line-height: 2;
+      animation: fadeIn 1s 0.55s ease both;
+    }
+
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .wa-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .wa-link:hover { text-decoration: underline; }
+
+    .wa-icon {
+      width: 16px;
+      height: 16px;
+      fill: #25D366;
+      flex-shrink: 0;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="cross">✦ &nbsp; ✦ &nbsp; ✦</span>
+  <h1>St. Cecilia Choir<br/><em>Song Library</em></h1>
+  <p class="subtitle">Warri Diocese &nbsp;·&nbsp; Song Copy Search</p>
+  <div class="divider"></div>
+
+  <!--
+    SEARCH — Native HTML form GET submission.
+    No JavaScript. No popup. Submits directly to choirpdfs.com search results.
+    The 'name="search"' matches choirpdfs.com's query parameter.
+  -->
+  <div class="search-area">
+    <form class="search-row" action="https://choirpdfs.com/scripts" method="GET">
+      <div class="search-icon-wrap">♪</div>
+      <input
+        type="text"
+        name="search"
+        placeholder="Type a song title and search…"
+        autocomplete="off"
+        autocorrect="off"
+        autofocus
+      />
+      <button type="submit">Search</button>
+    </form>
+    <p class="hint">Press <kbd>Enter</kbd> or tap Search — goes straight to results</p>
+  </div>
+
+  <!-- CATEGORIES — All plain <a> href links, no JS, exact category names as search terms -->
+  <div class="categories">
+    <p class="cat-label">Browse by category</p>
+    <div class="pills" id="pillsContainer">
+
+      <!-- Core liturgical categories (always visible) -->
+      <a class="pill" href="https://choirpdfs.com/scripts?search=entrance+songs">Entrance Songs</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=offertory">Offertory Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=communion">Communion Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=recessional">Recessional / Dismissal</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=kyrie">Penitential Rite / Kyrie</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=gloria">Gloria</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=marian">Marian Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=lenten">Lenten Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=holy+week">Holy Week Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=easter">Easter Hymns</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=christmas">Christmas</a>
+      <a class="pill" href="https://choirpdfs.com/scripts?search=latin">Latin Hymns</a>
+
+      <!-- Extra categories (hidden until See More tapped) -->
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=responsorial+psalm">Responsorial Psalms</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=gospel+acclamation">Gospel Acclamation / Alleluia</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=sanctus">Sanctus (Holy, Holy, Holy)</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=memorial+acclamation">Memorial Acclamation</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=great+amen">Great Amen</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=FILM">FILM Songs</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=advent">Advent Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=pentecost">Pentecost Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=saints+feast">Hymns for Saints &amp; Feast Days</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=wedding">Wedding Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=burial+funeral">Burial / Funeral Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=baptism">Baptism Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=ordination">Ordination Hymns</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=benediction+adoration">Benediction &amp; Adoration</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=creed">Creed (I Believe)</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=agnus+dei">Agnus Dei (Lamb of God)</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=holy+trinity">Holy Trinity</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=palm+sunday">Palm Sunday</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=classical">Classicals</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=prayer+faithful">Prayer of the Faithful (POF)</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=FILM+2025">FILM 2025</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=FILM+2023">FILM 2023</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=FILM+2019">FILM 2019</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=FILM+2017">FILM 2017</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=folk">Folk Songs</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=consecration">Consecration</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=concert">Concert</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=prayer">Prayer</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=mothers+song">Mothers Songs</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=fathers+song">Fathers Songs</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=anthem">Anthems</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=celebration">Celebrations</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=non-liturgical">Non-Liturgical / Special Arrangements</a>
+      <a class="pill extra" href="https://choirpdfs.com/scripts?search=hymn">Hymns</a>
+
+      <!-- See More toggle button -->
+      <button class="see-more-btn" id="seeMoreBtn" onclick="toggleMore()">+ See all categories</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>St. Cecilia Choir &nbsp;·&nbsp; Warri Diocese</p>
+  <p>Sourced from choirpdf and others</p>
+  <br/>
+  <p style="font-size:10px; letter-spacing:1px; color: var(--muted);">Designed by</p>
+  <a class="wa-link" href="https://wa.me/message/LXAXSF5JDC2WB1" target="_blank" rel="noopener">
+    <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    DaleX
+  </a>
+</footer>
+
+<script>
+  var expanded = false;
+
+  function toggleMore() {
+    expanded = !expanded;
+    var extras = document.querySelectorAll('.pill.extra');
+    var btn = document.getElementById('seeMoreBtn');
+    extras.forEach(function(el) {
+      if (expanded) {
+        el.classList.add('visible');
+      } else {
+        el.classList.remove('visible');
+      }
+    });
+    btn.textContent = expanded ? '− Show less' : '+ See all categories';
+  }
+</script>
+
+</body>
+</html>
